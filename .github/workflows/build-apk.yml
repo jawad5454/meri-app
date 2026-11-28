@@ -33,13 +33,24 @@ jobs:
           if grep -q '"build"' package.json; then
             npm run build
           fi
-          WEB_DIR="."
           if [ -d "dist" ]; then
             WEB_DIR="dist"
           elif [ -d "build" ]; then
             WEB_DIR="build"
           elif [ -d "www" ]; then
             WEB_DIR="www"
+          else
+            WEB_DIR="www"
+            mkdir -p www
+            for item in *; do
+              case "$item" in
+                "www"|"android"|"node_modules"|".github"|"package.json"|"package-lock.json") ;;
+                *) mv "$item" www/ 2>/dev/null || true ;;
+              esac
+            done
+            if [ ! -f "www/index.html" ]; then
+              printf '<!doctype html><html><head><meta charset="utf-8"><title>App</title></head><body><h1>App Ready</h1></body></html>\n' > www/index.html
+            fi
           fi
           cat > capacitor.config.json <<EOF
           {
