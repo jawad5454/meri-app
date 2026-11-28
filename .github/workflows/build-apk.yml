@@ -18,13 +18,6 @@ jobs:
         with:
           node-version: "24"
 
-      - name: Build web app if package.json exists
-        run: |
-          if [ -f "package.json" ]; then
-            npm install
-            npm run build
-          fi
-
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
@@ -33,7 +26,13 @@ jobs:
 
       - name: Prepare Capacitor Android project
         run: |
-          npm install -g @capacitor/cli @capacitor/core
+          if [ ! -f "package.json" ]; then
+            npm init -y
+          fi
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+          if grep -q '"build"' package.json; then
+            npm run build
+          fi
           WEB_DIR="."
           if [ -d "dist" ]; then
             WEB_DIR="dist"
